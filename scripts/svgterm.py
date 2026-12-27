@@ -1,8 +1,9 @@
 """Character grids rendered as animated SVG.
 
 GitHub shows README images through <img>, which never runs scripts, so every
-animation here is plain CSS: pre-rendered frames whose opacity is switched on
-and off by keyframes.
+animation here is plain CSS: pre-rendered frames whose visibility is switched on
+and off by keyframes. It has to be visibility, not opacity: browsers repaint the
+whole image on every change, and frames at opacity 0 are still drawn each time.
 """
 from __future__ import annotations
 
@@ -87,7 +88,7 @@ class Clock:
     """Builds the CSS that shows an element only during given time windows."""
 
     def __init__(self):
-        self._kf = {"on": "@keyframes on{from,to{opacity:1}}"}
+        self._kf = {"on": "@keyframes on{from,to{visibility:visible}}"}
 
     def window(self, t0: int, t1: int | None = None) -> str:
         """Visible once during [t0, t1); with no t1 it stays visible."""
@@ -101,7 +102,8 @@ class Clock:
             return self.window(start)
         pct = f"{(t1 - t0) * 100 / period:.3f}".rstrip("0").rstrip(".")
         name = "c" + pct.replace(".", "_")
-        self._kf[name] = f"@keyframes {name}{{0%{{opacity:1}}{pct}%,to{{opacity:0}}}}"
+        self._kf[name] = (f"@keyframes {name}{{0%{{visibility:visible}}"
+                          f"{pct}%,to{{visibility:hidden}}}}")
         return f"animation:{name} {period}ms step-end {start + t0}ms infinite"
 
     def css(self) -> str:
@@ -164,7 +166,7 @@ def svg_doc(width: float, height: float, theme: str, body: list[str], css: str,
     t = THEMES[theme]
     colours = "".join(f".{k}{{fill:{t[v]}}}" for k, v in COLOURS.items())
     style = (f"text{{font-family:{FONT};white-space:pre;fill:{t['fg']}}}"
-             f".k{{opacity:0}}{colours}.G{{fill:url(#grad)}}{css}")
+             f".k{{visibility:hidden}}{colours}.G{{fill:url(#grad)}}{css}")
     g0, g1 = t["grad"]
     x1, y1, x2, y2 = grad_box or (0, 0, width, height)
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{num(width)}" '

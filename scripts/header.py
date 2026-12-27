@@ -232,7 +232,7 @@ def build(theme: str) -> str:
     css = (f"text{{font-size:{FS}px}}.t{{font-size:12px}}.big{{font-size:19px}}.big .G{{stroke:url(#grad);stroke-width:.7}}"
            f"@keyframes blink{{50%{{opacity:0}}}}.blink{{animation:blink 1.1s step-end infinite}}"
            f"@keyframes live{{0%,100%{{opacity:1}}50%{{opacity:.25}}}}"
-           f".live{{animation:live 2.4s ease-in-out infinite}}"
+           f".live{{animation:live 2.4s steps(8) infinite}}"
            + clock.css())
     t = THEMES[theme]
     css += (f".bar{{fill:{t['bar']}}}.sep{{stroke:{t['border']}}}.live{{fill:{t['green']}}}")

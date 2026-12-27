@@ -13,6 +13,9 @@ WIDTH = 840
 DISH_X, DISH_Y = 18, 20
 DISH_COLS, DISH_ROWS, DISH_CW, DISH_LH, DISH_FS = 70, 38, 6.0, 10.0, 10
 DISH_FRAMES, DISH_DT = 72, 110
+# Pulses step on the dish's ticks: a smooth fade would repaint the card on every
+# screen refresh, while these change only when the dish does anyway.
+BLINK_STEPS, STAR_STEPS = 8, 20     # steps per half period
 PANEL_X, PANEL_Y = 462, 24
 PANEL_COLS, PANEL_ROWS, PANEL_CW, PANEL_LH, PANEL_FS = 46, 22, 7.8, 18, 13
 SPEC_ROW, TICKER_ROW = 12, 15
@@ -222,7 +225,8 @@ def build(theme: str, snap: dict | None) -> str:
             if sky[r, c] and rnd.random() < 0.02:
                 star = rnd.choice("··········+*")
                 body.append(f'<text x="{num(DISH_X + c * DISH_CW)}" y="{num(dish_ys[r])}" '
-                            f'class="s tw d" style="animation-delay:-{rnd.randrange(4000)}ms">'
+                            f'class="s tw d" style="animation-delay:'
+                            f'-{rnd.randrange(2 * STAR_STEPS) * DISH_DT}ms">'
                             f'{star}</text>')
     body += animate_frames(dish_frames, DISH_DT, DISH_X, dish_ys, DISH_CW, clock, cls="s")
     body.append(f'<line x1="{PANEL_X - 14}" x2="{PANEL_X - 14}" y1="22" y2="{num(height - 22)}" '
@@ -246,8 +250,9 @@ def build(theme: str, snap: dict | None) -> str:
            f".tr{{fill:{t['green']};fill-opacity:.14;stroke:{t['green']};stroke-width:1.2;"
            f"stroke-linejoin:round}}.nf{{fill:{t['dim']};stroke:{t['dim']}}}"
            "@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}"
-           ".blink{animation:blink 1.6s ease-in-out infinite}"
+           f".blink{{animation:blink {2 * BLINK_STEPS * DISH_DT}ms steps({BLINK_STEPS}) infinite}}"
            "@keyframes tw{0%,100%{opacity:.9}50%{opacity:.15}}"
-           ".tw{animation:tw 4s ease-in-out infinite}" + clock.css())
+           f".tw{{animation:tw {2 * STAR_STEPS * DISH_DT}ms steps({STAR_STEPS}) infinite}}"
+           + clock.css())
     return svg_doc(WIDTH, height, theme, [b for b in body if b], css,
                    title="Live from DSN Madrid")
